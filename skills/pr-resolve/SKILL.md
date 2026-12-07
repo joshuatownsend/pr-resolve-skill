@@ -53,6 +53,13 @@ neither pattern makes the PR a code PR, whatever the rest are.
   reviewer stands*, step 6), request one with the GraphQL mutation in step 6,
   then wait for its verdict like any other reviewer's.
 
+**Requesting a review is a mutation, and it bills minutes.** It follows the same
+rule as step 3: when the request is only a status question ("did Copilot review
+it?", "any new comments on the PR"), do not request Copilot. Report that it has
+not reviewed the current head and that it would be requested on resolve, then
+stop. Request it only once the user has asked for the findings to be resolved,
+or has asked in words for a Copilot review.
+
 The override is `--copilot` in the skill arguments, or the user asking in words
 for a Copilot review on this PR. It forces the request on a docs-only PR; it
 never removes Copilot from a code PR.
