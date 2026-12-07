@@ -48,7 +48,13 @@ Both hot-reload — no session restart needed.
 
 ```
 /pr-resolve <PR number>
+/pr-resolve <PR number> --copilot   # force a Copilot review on a docs-only PR
 ```
+
+Copilot review is requested by the skill, not left on automatic: on private
+repositories each review bills GitHub Actions minutes. A PR whose changed files
+are all `*.md` or under `docs/` skips Copilot; any other file gets a review,
+requested once per head.
 
 ## What it does
 
