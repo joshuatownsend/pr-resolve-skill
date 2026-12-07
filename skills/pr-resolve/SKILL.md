@@ -50,8 +50,10 @@ neither pattern makes the PR a code PR, whatever the rest are.
   it. Say so in the step 7 summary: "Docs-only PR; Copilot review skipped."
 - **Code PR, or `--copilot` was passed** — Copilot belongs on the roster. If it
   has neither a review of the current head nor a pending request (*Where each
-  reviewer stands*, step 6), request one with the GraphQL mutation in step 6,
-  then wait for its verdict like any other reviewer's.
+  reviewer stands*, step 6), and the user has authorized resolution or asked
+  for a Copilot review (see the next paragraph), request one with the GraphQL
+  mutation in step 6, then wait for its verdict like any other reviewer's. On a
+  status question, report Copilot's current state instead and request nothing.
 
 **Requesting a review is a mutation, and it bills minutes.** It follows the same
 rule as step 3: when the request is only a status question ("did Copilot review
@@ -71,9 +73,12 @@ request is another billed review.
 
 Skipping Copilot can leave the roster empty — a docs-only PR in a repo with no
 other reviewer. That is coverage the user chose to forgo, not a round that has
-not happened yet, so *Empty is not clean* does not hold the PR: report that no
-reviewer ran by design and go on to step 7. A code PR with an empty roster is
-still not clean.
+not happened yet, so *Empty is not clean* does not hold the PR: waive the wait
+for reviewer coverage, and nothing else. Still gather all four channels — a
+person or an unexpected bot may have commented — and, when resolution is
+authorized, resolve what you find (step 3) and verify (step 4) before the step 7
+summary, which reports that no reviewer ran by design. A code PR with an empty
+roster is still not clean.
 
 **The live channels.** Gather all four below every round regardless — but know
 which ones carry signal here, because reviewers do not share a channel. Codex
