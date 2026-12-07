@@ -1,6 +1,6 @@
 ---
 name: pr-resolve
-description: Resolve pull request review comments from bot reviewers, verify, and merge. Use when the user says "resolve PR comments", "review PR comments", "address the PR feedback", "fix the review comments", "check for bot comments", "check again for bot findings", "any new comments on the PR", "did Codex/Copilot review it", "codex has commented", "another round of bot review", "merge once the bots are clean", or "merge on green".
+description: Resolve pull request review comments from bot reviewers, verify, and merge. Use when the user says "resolve PR comments", "review PR comments", "address the PR feedback", "fix the review comments", "check for bot comments", "check again for bot findings", "any new comments on the PR", "did Codex/Copilot review it", "codex has commented", "another round of bot review", "merge once the bots are clean", "merge on green", or "get a Copilot review on this PR". Pass `--copilot` to force a Copilot review on a docs-only PR.
 ---
 
 Resolve every review finding on a PR, verify, and merge. Bot reviewers signal
@@ -27,6 +27,46 @@ PR, and from the most recently merged PR when this is the first round. **Never
 put yourself in it:** once you have replied in a thread you appear as an active
 reviewer, and step 6 excludes you from verdicts, so a roster containing your own
 login can never be satisfied and the wait never ends.
+
+### Copilot is requested here, not automatic
+
+Automatic Copilot review is turned off for these repositories: on private
+repositories every Copilot review bills GitHub Actions minutes, and a review of
+a docs-only change buys nothing for that cost. This skill asks for Copilot
+instead, and only when the change warrants it. Decide that before building the
+roster, from the files the PR changes:
+
+```bash
+gh api repos/{owner}/{repo}/pulls/<n>/files --paginate \
+  --jq '.[] | .filename, (.previous_filename // empty)'
+```
+
+The PR is **docs-only** when every path printed matches `*.md` (at any depth) or
+sits under `docs/`. Include `previous_filename`: a file renamed from `src/x.ts`
+to `docs/x.md` moved code, and the PR is not docs-only. One path that matches
+neither pattern makes the PR a code PR, whatever the rest are.
+
+- **Docs-only, no override** — leave Copilot off the roster and do not request
+  it. Say so in the step 7 summary: "Docs-only PR; Copilot review skipped."
+- **Code PR, or `--copilot` was passed** — Copilot belongs on the roster. If it
+  has neither a review of the current head nor a pending request (*Where each
+  reviewer stands*, step 6), request one with the GraphQL mutation in step 6,
+  then wait for its verdict like any other reviewer's.
+
+The override is `--copilot` in the skill arguments, or the user asking in words
+for a Copilot review on this PR. It forces the request on a docs-only PR; it
+never removes Copilot from a code PR.
+
+Request Copilot **once per head**, at the start of the first round, and again
+only under the re-request rule in step 6. A Copilot review that already covers
+the current head is a verdict to consume, not a reason to ask again: every
+request is another billed review.
+
+Skipping Copilot can leave the roster empty — a docs-only PR in a repo with no
+other reviewer. That is coverage the user chose to forgo, not a round that has
+not happened yet, so *Empty is not clean* does not hold the PR: report that no
+reviewer ran by design and go on to step 7. A code PR with an empty roster is
+still not clean.
 
 **The live channels.** Gather all four below every round regardless — but know
 which ones carry signal here, because reviewers do not share a channel. Codex
@@ -322,7 +362,10 @@ gh api graphql -f query='mutation($pr:ID!,$bot:ID!){
 `union: true` keeps existing reviewers. Get the bot id from any earlier
 `ReviewRequestedEvent` in the repo — query `timelineItems(itemTypes:
 [REVIEW_REQUESTED_EVENT])` and read `requestedReviewer` — it is stable across
-PRs. A real request shows up in `reviewRequests` *and* adds a timeline event;
+PRs. If the repo has no earlier request to read it from — Copilot ran
+only as an automatic reviewer before — ask the user to request Copilot once
+from the PR's Reviewers menu; that request records the id for every later
+PR. A real request shows up in `reviewRequests` *and* adds a timeline event;
 if neither appears, it did not register. Confirm the outcome by watching for the
 review itself, never by the call succeeding.
 
